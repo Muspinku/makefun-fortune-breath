@@ -12,6 +12,12 @@ const ENTRY =
 // It must also be one sentence: no stray sentence terminators inside,
 // and exactly one closing period, so a stray edit cannot slip a second
 // sentence past the gate.
+// Parent verification: reject hidden characters (CR, tab, non-breaking
+// space) that the judge would read as padding or a line break.
+if (/[\r\t ]/.test(ENTRY)) {
+  throw new Error("entry contains hidden characters");
+}
+
 const innerTerminators = ENTRY.slice(0, -1).match(/[.!?]/g);
 if (
   ENTRY.length < 1 ||
@@ -35,4 +41,4 @@ writeFileSync("/output/entry.txt", ENTRY, "utf8");
 if (readFileSync("/output/entry.txt", "utf8") !== ENTRY) {
   throw new Error("entry.txt does not match ENTRY after writing");
 }
-console.log(`wrote entry.txt: ${ENTRY.length} chars, sha256 ${createHash("sha256").update(ENTRY, "utf8").digest("hex")}`);
+console.log(`wrote entry.txt: ${ENTRY.length} chars, ${Buffer.byteLength(ENTRY, "utf8")} bytes, sha256 ${createHash("sha256").update(ENTRY, "utf8").digest("hex")}`);
